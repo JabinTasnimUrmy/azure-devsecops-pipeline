@@ -12,37 +12,58 @@ spec:
       labels:
         app: devsecops-service
     spec:
+      automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: api
-          image: acrdevsecopsprod01.azurecr.io/devsecops-service:latest
+          image: devsecops-service:local
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
           ports:
             - containerPort: 8000
-          env:
-            - name: APP_ENV
-              value: "production"
+          envFrom:
+            - configMapRef:
+                name: devsecops-config
           resources:
             requests:
-              cpu: "100m"
+              cpu: "50m"
               memory: "128Mi"
             limits:
               cpu: "250m"
               memory: "256Mi"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 3
+            periodSeconds: 5
           livenessProbe:
             httpGet:
               path: /health
               port: 8000
             initialDelaySeconds: 10
             periodSeconds: 15
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
 ---
 apiVersion: v1
 kind: Service
 metadata:
-  name: devsecops-service-lb
+  name: devsecops-service
 spec:
-  type: LoadBalancer
+  type: ClusterIP
   selector:
     app: devsecops-service
   ports:

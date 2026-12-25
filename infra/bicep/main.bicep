@@ -1,6 +1,10 @@
 param location string = resourceGroup().location
 param prefix string = 'devsecops'
-param nodeCount int = 2
+param nodeCount int = 1
+param vmSize string = 'Standard_D2s_v3'
+
+@minLength(1)
+param authorizedIpRanges array
 
 resource vnet 'Microsoft.Network/virtualNetworks@2023-09-01' = {
     name: 'vnet-${prefix}'
@@ -30,7 +34,7 @@ resource acr 'Microsoft.ContainerRegistry/registries@2023-07-01' = {
     name: 'acr${prefix}bicep01'
     location: location
     sku: {
-        name: 'Standard'
+        name: 'Basic'
     }
     properties: {
         adminUserEnabled: false
@@ -45,11 +49,15 @@ resource aks 'Microsoft.ContainerService/managedClusters@2024-02-01' = {
     }
     properties: {
         dnsPrefix: '${prefix}bicep'
+        enableRBAC: true
+        apiServerAccessProfile: {
+            authorizedIPRanges: authorizedIpRanges
+        }
         agentPoolProfiles: [
             {
                 name: 'default'
                 count: nodeCount
-                vmSize: 'Standard_DS2_v2'
+                vmSize: vmSize
                 mode: 'System'
                 vnetSubnetID: vnet.properties.subnets[0].id
             }

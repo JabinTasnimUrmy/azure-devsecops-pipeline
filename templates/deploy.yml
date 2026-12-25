@@ -1,0 +1,19 @@
+parameters:
+  - name: target
+    type: string
+
+steps:
+  - checkout: self
+
+  - task: AzureCLI@2
+    displayName: Deploy and check ${{ parameters.target }}
+    inputs:
+      azureSubscription: azure-devsecops
+      scriptType: bash
+      scriptLocation: inlineScript
+      inlineScript: bash scripts/deploy.sh ${{ parameters.target }}
+    env:
+      ACR_NAME: $(acrName)
+      RESOURCE_GROUP: $(resourceGroup)
+      CLUSTER_NAME: $(clusterName)
+      TAG: $(tag)

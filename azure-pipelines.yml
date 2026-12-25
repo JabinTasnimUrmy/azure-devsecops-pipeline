@@ -3,11 +3,20 @@ trigger:
     include:
       - main
 
+parameters:
+  - name: deploy
+    displayName: Deploy to Azure after the scans
+    type: boolean
+    default: false
+
 pool:
   vmImage: ubuntu-latest
 
 variables:
   imageName: devsecops-service
+  acrName: acrjabindevsecops
+  resourceGroup: rg-devsecops-prod
+  clusterName: aks-devsecops-cluster
   tag: $(Build.BuildId)
 
 stages:
@@ -23,7 +32,7 @@ stages:
               versionSpec: "3.11"
 
           - script: |
-              python -m pip install -r app/requirements.txt
+              python -m pip install -r app/requirements-dev.txt
               python -m pytest app/test_main.py --junitxml=test-results.xml
             displayName: Run unit tests
 
@@ -58,3 +67,47 @@ stages:
           - script: trivy image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed $(imageName):$(tag)
             displayName: Scan 3 - Docker image
             condition: succeededOrFailed()
+
+          - ${{ if eq(parameters.deploy, true) }}:
+              - task: AzureCLI@2
+                displayName: Push scanned image to the registry
+                inputs:
+                  azureSubscription: azure-devsecops
+                  scriptType: bash
+                  scriptLocation: inlineScript
+                  inlineScript: |
+                    set -e
+                    az acr login --name $(acrName)
+                    docker tag $(imageName):$(tag) $(acrName).azurecr.io/$(imageName):$(tag)
+                    docker push $(acrName).azurecr.io/$(imageName):$(tag)
+
+  - ${{ if eq(parameters.deploy, true) }}:
+      - stage: DeployUAT
+        displayName: 2. Deploy to UAT
+        dependsOn: TestAndScan
+        jobs:
+          - deployment: DeployUAT
+            displayName: Deploy to UAT
+            environment: uat
+            strategy:
+              runOnce:
+                deploy:
+                  steps:
+                    - template: templates/deploy.yml
+                      parameters:
+                        target: uat
+
+      - stage: DeployProduction
+        displayName: 3. Deploy to production
+        dependsOn: DeployUAT
+        jobs:
+          - deployment: DeployProduction
+            displayName: Deploy to production
+            environment: production
+            strategy:
+              runOnce:
+                deploy:
+                  steps:
+                    - template: templates/deploy.yml
+                      parameters:
+                        target: production

@@ -1,0 +1,5 @@
+.git
+**/__pycache__
+**/.pytest_cache
+app/test_main.py
+app/requirements-dev.txt

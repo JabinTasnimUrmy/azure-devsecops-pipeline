@@ -1,0 +1,15 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: uat
+resources:
+  - namespace.yaml
+  - ../../k8s
+images:
+  - name: devsecops-service
+    newName: REGISTRY/devsecops-service
+    newTag: BUILD_TAG
+configMapGenerator:
+  - name: devsecops-config
+    literals:
+      - APP_ENV=uat
+      - APP_VERSION=build-BUILD_TAG

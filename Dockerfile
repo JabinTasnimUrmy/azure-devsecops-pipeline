@@ -4,7 +4,8 @@ RUN useradd -m -u 1000 appuser
 WORKDIR /app
 
 COPY app/requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt \
+    && pip uninstall -y setuptools wheel
 
 COPY app/ .
 USER appuser

@@ -1,16 +1,18 @@
-from fastapi import FastAPI
 import os
 
-app = FastAPI(title="DevSecOps Release Service", version="1.0.0")
+from fastapi import FastAPI
+
+VERSION = os.getenv("APP_VERSION", "dev")
+ENVIRONMENT = os.getenv("APP_ENV", "local")
+
+app = FastAPI(title="DevSecOps Release Service", version=VERSION)
+
 
 @app.get("/health")
 def health_check():
-    return {
-        "status": "healthy",
-        "environment": os.getenv("APP_ENV", "local"),
-        "version": "1.0.0"
-    }
+    return {"status": "healthy", "environment": ENVIRONMENT, "version": VERSION}
+
 
 @app.get("/api/v1/status")
 def service_status():
-    return {"service": "compliance-gateway", "security_gate": "passed"}
+    return {"service": "devsecops-service", "version": VERSION}
