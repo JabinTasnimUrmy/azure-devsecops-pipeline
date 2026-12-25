@@ -1,4 +1,4 @@
-# DevSecOps release pipeline on Azure
+# Azure DevSecOps Pipeline
 
 This project takes a small Python web service from a code change to production on Azure, with security checks on the way.
 
