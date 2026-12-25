@@ -1,6 +1,10 @@
 # DevSecOps release pipeline on Azure
 
-**A release pipeline that blocks unsafe code, tests every release in UAT and asks for approval before production.**
+This project takes a small Python web service from a code change to production on Azure, with security checks on the way.
+
+Every change is tested and scanned first. If the scan finds a serious problem, the release stops. If everything is clean, the service goes to a test environment (UAT), where its health is checked. It reaches production only after a person approves it.
+
+The service itself is simple on purpose. The project is about the way to production: the pipeline, the Azure setup in Terraform and the security checks.
 
 [How it works](#how-it-works) · [Blocked run](#the-first-run-was-blocked) · [Deployment](#from-uat-to-production) · [Decisions](#decisions-and-trade-offs) · [Run it](#run-it)
 
