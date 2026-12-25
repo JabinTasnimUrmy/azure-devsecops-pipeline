@@ -9,3 +9,4 @@ test-results.xml
 *.tfvars
 kubeconfig
 .env
+.terraform.lock.hcl

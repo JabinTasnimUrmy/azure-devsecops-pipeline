@@ -15,7 +15,7 @@ variable "aks_node_count" {
 
 variable "aks_vm_size" {
   type    = string
-  default = "Standard_D2s_v3"
+  default = "Standard_D2s_v5"
 }
 
 variable "acr_name" {

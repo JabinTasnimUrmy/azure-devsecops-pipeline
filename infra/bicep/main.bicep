@@ -1,7 +1,7 @@
 param location string = resourceGroup().location
 param prefix string = 'devsecops'
 param nodeCount int = 1
-param vmSize string = 'Standard_D2s_v3'
+param vmSize string = 'Standard_D2s_v5'
 
 @minLength(1)
 param authorizedIpRanges array
