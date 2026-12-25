@@ -1,0 +1,11 @@
+__pycache__/
+.pytest_cache/
+.venv/
+test-results.xml
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+kubeconfig
+.env
